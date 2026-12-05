@@ -21,8 +21,9 @@ jobs:
           D=$(dirname "$(find src -name gradlew | head -1)")
           cd "$D"
           [ -f debug.keystore ] || keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Android Debug,O=Android,C=US"
-          sed -i "s/versionCode = [0-9]*/versionCode = ${{ github.run_number }}/" app/build.gradle.kts
-          sed -i "s/versionName = \"[^\"]*\"/versionName = \"1.${{ github.run_number }}\"/" app/build.gradle.kts
+          RN=${{ github.run_number }}
+          sed -i "s/versionCode = [0-9]*/versionCode = $RN/" app/build.gradle.kts
+          sed -i "s/versionName = \"[^\"]*\"/versionName = \"$((RN/10+1)).$((RN%10))\"/" app/build.gradle.kts
           sed -i 's/signingConfigs.getByName("release")/signingConfigs.getByName("debugConfig")/' app/build.gradle.kts
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
